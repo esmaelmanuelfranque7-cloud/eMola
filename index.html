@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#f4773d">
+<title>Verificação de Conta</title>
+<link rel="stylesheet" href="css/main.css">
+</head>
+<body>
+<main id="app">
+  <!-- Splash Screen (Inicial) -->
+  <section id="splashScreen" class="screen active" aria-label="Tela de carregamento">
+    <div class="splash-content">
+      <!-- Substitua este texto pela sua tag <img src="images/logo.png" alt="Logo"> -->
+      <h1 class="splash-logo">LOGO</h1>
+    </div>
+  </section>
+
+  <!-- Ecrã de entrada -->
+  <section id="loginScreen" class="screen" aria-label="Entrada de demonstração">
+    <img class="background" alt="" src="images/login-bg.jpg">
+    <input id="phone" class="login-field" type="text" inputmode="numeric" autocomplete="off"
+      maxlength="9" placeholder="Digite o número de telefone" aria-label="Número de telefone">
+    <input id="pin" class="login-field" type="password" inputmode="numeric" autocomplete="off"
+      maxlength="6" placeholder="PIN" aria-label="PIN fictício">
+    <button id="enter" type="button" aria-label="Entrar"></button>
+    <button id="forgot" type="button" aria-label="Esqueceu a senha"></button>
+    <button id="register" type="button" aria-label="Cadastrar-se"></button>
+  </section>
+
+  <section id="otpScreen" class="screen" aria-label="Verificação de OTP">
+    <header class="otp-header">
+      <button id="otpBack" type="button" aria-label="Voltar">‹</button>
+      <h1 id="otpTitle">Verificação de OTP</h1>
+    </header>
+    <div id="otpBoxes" aria-label="Código de seis dígitos">
+      <input class="otp-digit" type="text" inputmode="numeric" maxlength="1" autocomplete="off" aria-label="Dígito 1">
+      <input class="otp-digit" type="text" inputmode="numeric" maxlength="1" autocomplete="off" aria-label="Dígito 2">
+      <input class="otp-digit" type="text" inputmode="numeric" maxlength="1" autocomplete="off" aria-label="Dígito 3">
+      <input class="otp-digit" type="text" inputmode="numeric" maxlength="1" autocomplete="off" aria-label="Dígito 4">
+      <input class="otp-digit" type="text" inputmode="numeric" maxlength="1" autocomplete="off" aria-label="Dígito 5">
+      <input class="otp-digit" type="text" inputmode="numeric" maxlength="1" autocomplete="off" aria-label="Dígito 6">
+    </div>
+    <p id="otpHelp">Insira o código enviado para o seu número de telemóvel</p>
+  </section>
+  <section id="errorScreen" class="screen" aria-live="assertive" aria-labelledby="errorTitle">
+    <div id="errorMark" aria-hidden="true">!</div>
+    <h1 id="errorTitle">Verificação falhou</h1>
+    <p>Operação expirou. Por favor, verifique e tente novamente</p>
+    <button id="retryButton" type="button">Tentar novamente</button>
+  </section>
+</main>
+<div id="loadingOverlay" role="status" aria-label="A carregar"><div id="loadingSpinner"></div></div>
+<div id="notice" role="status" aria-live="polite"></div>
+<div id="dialog" role="dialog" aria-modal="true" aria-labelledby="dialogTitle">
+  <div id="dialogCard">
+    <h2 id="dialogTitle">Informação de demonstração</h2>
+    <p id="dialogText"></p>
+    <button id="closeDialog" type="button">Fechar</button>
+  </div>
+</div>
+<script src="js/main.js"></script>
+</body>
+</html>
