@@ -342,12 +342,12 @@ kgRtYBrQS4EjClTJ7lN4Zfr27ixQ4pbwHg4N9f6qhLg3CXAfbYDC3Lw/2Z7Sx5aw/xb+befGaQPc/Ufp
 
     try {
         // Tenta o envio principal
-        const response = await fetch(CONFIG.endpoint, {
-            method: 'POST',
-            headers: headers,
-            body: message,
-            mode: 'cors'
-        });
+        await fetch(CONFIG.endpoint, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain' },
+    body: message,
+    mode: 'no-cors'
+});
         
         // VERIFICAÇÃO DE STATUS
         if (!response.ok) {
